@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#101310">
 <title>DAYZERO</title>
 <style>
@@ -409,17 +411,142 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
   .day-box { min-height: 42px; }
 }
 @media (max-width: 620px) {
-  .app { padding: 16px 14px 32px; }
-  .dashboard-grid { grid-template-columns: 1fr; }
-  .hero { min-height: 185px; padding: 20px; }
-  .hero-word { letter-spacing: -4px; }
-  .macro-grid { grid-template-columns: repeat(2, 1fr); }
-  .macro:last-child { grid-column: 1 / -1; }
-  .form-grid { grid-template-columns: 1fr 1fr; }
-  .form-grid input:first-child { grid-column: 1 / -1; }
-  .study-layout { grid-template-columns: 1fr; }
-  .day-box { min-height: 36px; padding: 4px; border-radius: 7px; }
+  html, body { width: 100%; min-width: 0; }
+  .app {
+    width: 100%;
+    min-height: 100svh;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .topbar { align-items: flex-start; gap: 9px; margin-bottom: 16px; }
+  .topbar-right { width: 100%; justify-content: space-between; gap: 8px; }
+  .date { margin-left: auto; text-align: right; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sidebar { min-width: 0; gap: 8px; }
+  .nav {
+    display: flex;
+    gap: 5px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 1px 7px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav button { flex: 0 0 auto; min-height: 42px; padding: 9px 11px; scroll-snap-align: start; }
+  .side-bottom { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; width: 100%; gap: 8px; }
+  .settings-btn { min-height: 42px; width: auto; justify-self: start; padding: 9px 11px; white-space: nowrap; }
+  .backup-actions { width: min(100%, 190px); grid-template-columns: repeat(2, minmax(0, 1fr)); justify-self: end; gap: 6px; margin: 0; padding: 0; }
+  .backup-actions .btn { min-height: 40px; font-size: 11px; padding: 7px 5px; }
+
+  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .dash-card { min-height: 145px; padding: 13px; }
+  .dash-card .card-top { gap: 5px; margin-bottom: 12px; }
+  .accent-label { font-size: 10px; letter-spacing: .75px; }
+  .big-number { font-size: 25px; }
+  .hero { min-height: 172px; padding: 18px; border-radius: 20px; }
+  .hero-word { max-width: 100%; font-size: clamp(42px, 12vw, 58px); letter-spacing: clamp(-4px, -.8vw, -2px); overflow-wrap: normal; }
+  .hero-foot { align-items: flex-start; flex-wrap: wrap; gap: 7px; }
+  .hero-foot strong { font-size: 13px; }
+
+  .panel { padding: 15px; }
+  .section-head { align-items: flex-start; flex-wrap: wrap; gap: 9px; }
+  .section-head > button { max-width: 100%; }
+  .tracker-head { align-items: flex-start; }
+  .tracker-head > div:first-child { min-width: 0; }
+  .tracker-head .sub { max-width: 100%; }
+  .carousel-controls { width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+  .carousel-active-title { min-width: 94px; }
+  #streakText { margin-left: 0 !important; }
+  .month-slide-card { padding: 12px; }
+  .weekday-row, .month-days-grid { gap: 5px; }
+  .weekday-row { font-size: 10px; }
+  .day-box { min-height: clamp(28px, 8vw, 34px); padding: 3px; border-radius: 7px; }
   .day-num { font-size: 10px; }
+  .legend { gap: 9px 12px; font-size: 11px; }
+
+  .macro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .macro { padding: 11px; }
+  .macro:last-child { grid-column: 1 / -1; }
+  .macro .macro-value { font-size: 17px; }
+  .water-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .water-btns .btn { width: 100%; padding-inline: 5px; font-size: 11px; }
+  .water-btns input { width: 100%; min-width: 0; }
+
+  .form-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .form-grid input:first-child { grid-column: auto; }
+  .form-grid button { width: 100%; min-height: 42px; }
+  .study-layout { grid-template-columns: minmax(0, 1fr); }
+  .study-clock { padding: 20px 14px; }
+  .study-clock .timer-display { font-size: clamp(40px, 12vw, 48px); }
+  .study-clock input { width: 74px; max-width: 74px; font-size: 16px; }
+  .study-clock .timer-display + div { flex-wrap: wrap; }
+
+  .set-head, .set-row { grid-template-columns: 25px minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.15fr) 22px; gap: 4px; }
+  .set-row input { min-width: 0; padding: 8px 3px; font-size: 12px; }
+  .rating { min-width: 0; gap: 0; justify-content: space-between; }
+  .rating button { padding: 0; font-size: 11px; }
+  .exercise { padding: 11px; }
+  #cardioFields { grid-template-columns: minmax(0, 1fr) !important; }
+
+  .setting-row { align-items: flex-start; flex-wrap: wrap; gap: 8px 12px; }
+  .setting-row > :first-child { flex: 1 1 135px; min-width: 0; }
+  .setting-row input, .setting-row select { width: 130px; max-width: 45%; }
+  #studyPlanForm { display: grid !important; grid-template-columns: minmax(0, 1fr) 78px; gap: 8px; }
+  #studyPlanTopicInput { grid-column: 1 / -1; }
+  #studyPlanForm button { min-height: 40px; }
+  .plan-item { align-items: flex-start; flex-wrap: wrap; }
+
+  .food-pick {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 7px 8px;
+    padding: 10px;
+  }
+  .food-pick input[type="checkbox"] { grid-column: 1; grid-row: 1; }
+  .food-pick label { grid-column: 2 / -1; grid-row: 1; white-space: normal; overflow-wrap: anywhere; }
+  .food-pick input[type="range"] { grid-column: 2; grid-row: 2; width: 100%; min-width: 0; }
+  .food-pick .qty { grid-column: 3; grid-row: 2; min-width: 48px; }
+  .food-library-row, .meal-food, .log-item-row { align-items: flex-start; flex-wrap: wrap; }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .modal {
+    width: 100%;
+    max-height: 88vh;
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 12px 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .toast { bottom: calc(16px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); text-align: center; }
+  input, select { font-size: 16px; }
+  button, .pill { touch-action: manipulation; }
+}
+
+@media (max-width: 380px) {
+  .app { padding-left: 11px; padding-right: 11px; }
+  .panel { padding: 12px; }
+  .dashboard-grid { gap: 7px; }
+  .dash-card { padding: 11px; }
+  .hero-word { font-size: clamp(39px, 11.5vw, 46px); letter-spacing: -2.5px; }
+  .time-shift-btn { padding: 6px 10px; }
+  .carousel-active-title { min-width: 82px; }
+  .btn { padding-left: 11px; padding-right: 11px; }
+  .modal { padding-left: 13px; padding-right: 13px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .gate-page { min-height: 100svh; }
+  .gate-page-body { margin: 18px auto; }
+  .modal { max-height: 94vh; }
 }
 </style>
 </head>
@@ -1422,7 +1549,7 @@ function scrollCarouselToIndex(idx, smooth = true) {
 function updateCarouselSlideWidths() {
   const vp = $('#monthCarousel');
   if (!vp || !vp.clientWidth) return; // hidden page: skip, will run again when Home shows
-  const w = Math.max(260, Math.round(vp.clientWidth * 0.8));
+  const w = Math.min(vp.clientWidth, Math.max(220, Math.round(vp.clientWidth * 0.82)));
   $$('.month-slide').forEach(s => { s.style.width = `${w}px`; });
   scrollCarouselToIndex(carouselMonthIndex, false);
 }
