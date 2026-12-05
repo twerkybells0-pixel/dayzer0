@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#101310">
+<meta name="theme-color" content="#000000">
 <title>DAYZERO</title>
 <style>
 :root {
-  --bg: #101310;
-  --panel: #181d18;
-  --panel-2: #1f261f;
-  --ink: #eef2ec;
-  --muted: #949e93;
-  --line: #293229;
+  --bg: #000000;
+  --panel: #090909;
+  --panel-2: #121212;
+  --ink: #f4f4f5;
+  --muted: #969696;
+  --line: #262626;
   --red: #ff4757;
   --green: #18e07c;
   --yellow: #ffd12e;
   --blue: #3b82f6;
+  --finance: #06b6d4;
   --today-accent: #8b5cf6;
   --yesterday-accent: #ff4757;
   --active-accent: #8b5cf6;
@@ -28,6 +29,7 @@
 body.light-mode { color-scheme: light; }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; overflow-x: hidden; }
 body {
   background: var(--bg);
@@ -173,6 +175,9 @@ input::placeholder { color: var(--muted); }
 .nav button[data-page="calories"] .dot { background: var(--red); }
 .nav button[data-page="fitness"] .dot { background: var(--yellow); }
 .nav button[data-page="studies"] .dot { background: var(--blue); }
+.nav button[data-page="finances"] .dot { background: var(--finance); }
+.page[hidden] { display: none !important; }
+.nav button[hidden], .dash-card[hidden], .legend span[hidden] { display: none !important; }
 .nav button[data-page="reminders"] .dot { background: var(--green); }
 
 .side-bottom { margin-top: auto; display: grid; gap: 8px; }
@@ -301,6 +306,25 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
 
 /* Calories & Modals */
 .macro-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 17px 0; }
+.finance-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.finance-stat { min-width: 0; padding: 14px; border: 1px solid var(--line); background: var(--panel); border-radius: 15px; }
+.finance-stat .macro-name { color: var(--muted); font-size: 11px; margin-bottom: 8px; }
+.finance-stat .macro-value { font-size: clamp(17px, 2vw, 22px); font-weight: 750; overflow-wrap: anywhere; }
+.finance-stat .goal { color: var(--muted); font-size: 10px; margin-top: 4px; }
+.finance-form { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(110px, .8fr) minmax(130px, .9fr) auto; gap: 8px; align-items: center; }
+.finance-expense { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.finance-expense-main { min-width: 0; flex: 1; }
+.finance-expense-name { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.finance-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.finance-flair { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--finance) 14%, var(--panel)); border: 1px solid color-mix(in srgb, var(--finance) 35%, var(--line)); color: var(--ink); font-size: 10px; font-weight: 650; }
+.finance-amount { flex: none; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.finance-progress { height: 7px; overflow: hidden; border-radius: 20px; background: var(--panel-2); margin-top: 9px; }
+.finance-progress span { display: block; height: 100%; border-radius: inherit; background: var(--finance); }
+.tracker-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tracker-toggle-row:last-child { border-bottom: 0; }
+.tracker-toggle-row label { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; flex: 1; }
+.tracker-toggle-row input { width: 20px; height: 20px; flex: none; accent-color: var(--active-accent); }
+.finance-flair-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 10px 0; }
 .macro { padding: 14px; border-radius: 15px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
 .macro .macro-name { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
 .macro .macro-value { font-size: 19px; font-weight: 730; letter-spacing: -0.5px; }
@@ -468,6 +492,12 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
   .legend { gap: 9px 12px; font-size: 11px; }
 
   .macro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .finance-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .finance-stat { padding: 11px; }
+  .finance-form { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
+  .finance-form input:first-child, .finance-form select { min-width: 0; }
+  .finance-form button { grid-column: 1 / -1; min-height: 42px; }
+  .finance-expense { align-items: flex-start; }
   .macro { padding: 11px; }
   .macro:last-child { grid-column: 1 / -1; }
   .macro .macro-value { font-size: 17px; }
@@ -552,7 +582,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
 </head>
 <body>
 
-<!-- Startup Gate: page 1 = upload / new user, page 2 = date + time -->
+<!-- Startup Gate: device date and time are detected automatically -->
 <div class="gate-overlay" id="startupGate">
   <div class="gate-page" id="gateLoginView">
     <div class="gate-page-top">
@@ -560,20 +590,10 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
       <button type="button" class="new-user-btn" id="openNewUserBtn">New User</button>
     </div>
     <div class="gate-page-body">
-      <button type="button" class="btn accent-today" id="gateUploadBtn">Upload</button>
+      <div class="sub">Your device's date and time will be used automatically.</div>
+      <button type="button" class="btn accent-today" id="gateUploadBtn">Upload backup</button>
       <input type="file" id="gateFileInput" accept=".json,.txt,application/json" hidden>
       <div id="gateFileStatus" class="tiny"></div>
-    </div>
-  </div>
-
-  <div class="gate-page" id="gateDateView" style="display:none">
-    <div class="gate-page-top">
-      <div class="brand">DAYZERO<span style="color:var(--today-accent)">.</span></div>
-    </div>
-    <div class="gate-page-body">
-      <input type="date" id="gateDateInput" aria-label="Date">
-      <input type="time" id="gateTimeInput" aria-label="Time">
-      <button type="button" class="btn accent-today" id="gateConfirmBtn">Enter</button>
     </div>
   </div>
 </div>
@@ -583,7 +603,6 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
   <header class="topbar">
     <div class="brand">DAYZERO<span style="color:var(--today-accent)">.</span></div>
     <div class="topbar-right">
-      <button type="button" class="time-shift-btn" id="timeShiftToggle">Yesterday</button>
       <div class="date" id="todayLabel"></div>
     </div>
   </header>
@@ -592,10 +611,11 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
     <aside class="sidebar">
       <nav class="nav" id="nav">
         <button type="button" class="active" data-page="home"><span class="dot"></span>Home</button>
-        <button type="button" data-page="reminders"><span class="dot"></span>Reminders</button>
-        <button type="button" data-page="calories"><span class="dot"></span>Calories</button>
-        <button type="button" data-page="fitness"><span class="dot"></span>Fitness</button>
-        <button type="button" data-page="studies"><span class="dot"></span>Studies</button>
+        <button type="button" data-page="reminders" data-tracker="reminders"><span class="dot"></span>Reminders</button>
+        <button type="button" data-page="calories" data-tracker="calories"><span class="dot"></span>Calories</button>
+        <button type="button" data-page="fitness" data-tracker="fitness"><span class="dot"></span>Fitness</button>
+        <button type="button" data-page="studies" data-tracker="studies"><span class="dot"></span>Studies</button>
+        <button type="button" data-page="finances" data-tracker="finances"><span class="dot"></span>Finances</button>
       </nav>
       <div class="side-bottom">
         <button type="button" class="settings-btn" data-page="settings">⚙　Settings</button>
@@ -620,7 +640,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
         </div>
 
         <div class="dashboard-grid">
-          <div class="panel dash-card">
+          <div class="panel dash-card" data-tracker="calories">
             <div class="card-top"><span class="accent-label accent-red">Calories today</span><button type="button" class="icon-btn" data-go="calories">↗</button></div>
             <div class="big-number" id="dashCalories">0 <span class="tiny">kcal</span></div>
             <div class="tiny" id="dashCaloriesGoal">of 3,500 kcal</div>
@@ -628,25 +648,32 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
             <div class="tiny" id="dashWater" style="margin-top:10px"></div>
           </div>
 
-          <div class="panel dash-card">
+          <div class="panel dash-card" data-tracker="reminders">
             <div class="card-top"><span class="accent-label accent-green">Reminders</span><button type="button" class="icon-btn" data-go="reminders">↗</button></div>
             <div class="big-number" id="dashTasks">0/0</div>
             <div class="tiny">completed today</div>
             <div class="task-preview" id="dashTaskList" style="margin-top:12px"></div>
           </div>
 
-          <div class="panel dash-card">
+          <div class="panel dash-card" data-tracker="fitness">
             <div class="card-top"><span class="accent-label accent-yellow">Fitness</span><button type="button" class="icon-btn" data-go="fitness">↗</button></div>
             <div class="big-number" id="dashFitness">0 <span class="tiny">workouts</span></div>
             <div class="tiny" id="dashFitnessSub">logged today</div>
             <div class="due-list" id="dashFitnessList" style="margin-top:12px"></div>
           </div>
 
-          <div class="panel dash-card">
+          <div class="panel dash-card" data-tracker="studies">
             <div class="card-top"><span class="accent-label accent-blue">Studies</span><button type="button" class="icon-btn" data-go="studies">↗</button></div>
             <div class="big-number" id="dashStudy">0 <span class="tiny">min</span></div>
             <div class="tiny">studied today</div>
             <div class="due-list" id="dashStudyList" style="margin-top:12px"></div>
+          </div>
+
+          <div class="panel dash-card" data-tracker="finances">
+            <div class="card-top"><span class="accent-label" style="color:var(--finance)">Finances</span><button type="button" class="icon-btn" data-go="finances">↗</button></div>
+            <div class="big-number" id="dashFinanceSpent">₹0</div>
+            <div class="tiny">spent this month</div>
+            <div class="due-list" id="dashFinanceList" style="margin-top:12px"></div>
           </div>
         </div>
 
@@ -665,16 +692,17 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
           </div>
           <div class="carousel-viewport" id="monthCarousel"><div class="carousel-track" id="carouselTrack"></div></div>
           <div class="legend">
-            <span><i class="swatch" style="background:var(--red)"></i>Calories</span>
-            <span><i class="swatch" style="background:var(--green)"></i>Reminders</span>
-            <span><i class="swatch" style="background:var(--yellow)"></i>Fitness</span>
-            <span><i class="swatch" style="background:var(--blue)"></i>Studies</span>
+            <span data-tracker="calories"><i class="swatch" style="background:var(--red)"></i>Calories</span>
+            <span data-tracker="reminders"><i class="swatch" style="background:var(--green)"></i>Reminders</span>
+            <span data-tracker="fitness"><i class="swatch" style="background:var(--yellow)"></i>Fitness</span>
+            <span data-tracker="studies"><i class="swatch" style="background:var(--blue)"></i>Studies</span>
+            <span data-tracker="finances"><i class="swatch" style="background:var(--finance)"></i>Finances</span>
           </div>
         </div>
       </section>
 
       <!-- REMINDERS -->
-      <section class="page" id="page-reminders">
+      <section class="page" id="page-reminders" data-tracker="reminders">
         <div class="section-head">
           <div><h1>Reminders</h1></div>
           <button type="button" class="btn green" id="showReminderForm">+ Add reminder</button>
@@ -700,7 +728,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
       </section>
 
       <!-- CALORIES -->
-      <section class="page" id="page-calories">
+      <section class="page" id="page-calories" data-tracker="calories">
         <div class="section-head">
           <div><h1>Calorie tracker</h1><div class="sub" id="calorieDate"></div></div>
           <button type="button" class="btn red" id="openTrack">Track +</button>
@@ -727,7 +755,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
       </section>
 
       <!-- FITNESS -->
-      <section class="page" id="page-fitness">
+      <section class="page" id="page-fitness" data-tracker="fitness">
         <div class="section-head">
           <div><h1>Fitness</h1></div>
           <button type="button" class="btn" id="startWorkout">+ Add workout</button>
@@ -768,7 +796,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
       </section>
 
       <!-- STUDIES -->
-      <section class="page" id="page-studies">
+      <section class="page" id="page-studies" data-tracker="studies">
         <div class="section-head"><div><h1>Studies</h1></div></div>
         <div class="study-layout">
           <div class="panel study-clock">
@@ -800,6 +828,55 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
         </div>
       </section>
 
+      <!-- FINANCES -->
+      <section class="page" id="page-finances" data-tracker="finances">
+        <div class="section-head">
+          <div><h1>Finances</h1><div class="sub" id="financeMonthLabel"></div></div>
+          <button type="button" class="btn" id="showExpenseForm">+ Add expense</button>
+        </div>
+
+        <div class="finance-summary-grid">
+          <div class="finance-stat"><div class="macro-name">Monthly income</div><div class="macro-value" id="financeIncome">₹0</div><div class="goal">Income goal</div></div>
+          <div class="finance-stat"><div class="macro-name">Spent this month</div><div class="macro-value" id="financeSpent">₹0</div><div class="goal" id="financeExpenseCount">0 expenses</div></div>
+          <div class="finance-stat"><div class="macro-name">Left this month</div><div class="macro-value" id="financeLeft">₹0</div><div class="goal">Income minus expenses</div></div>
+          <div class="finance-stat"><div class="macro-name">Saved this month</div><div class="macro-value" id="financeSaved">₹0</div><div class="goal" id="financeSavedGoal">Monthly savings progress</div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:14px">
+          <div class="section-head" style="margin-bottom:8px"><div><h2>Monthly savings goal</h2><div class="sub" id="financeSavingsCaption"></div></div><strong id="financeSavingsPercent" class="tiny">0%</strong></div>
+          <div class="finance-progress"><span id="financeSavingsBar" style="width:0%"></span></div>
+          <div class="setting-row" style="margin-top:8px"><span class="sub">Long-term savings</span><strong id="financeLongTermSaved">₹0 saved</strong></div>
+          <div class="finance-progress"><span id="financeLongTermBar" style="width:0%"></span></div>
+          <div class="tiny" id="financeLongTermCaption" style="margin-top:6px">Set a long-term target in Settings → Goals.</div>
+        </div>
+
+        <div class="panel form-panel" id="expenseFormPanel" hidden>
+          <form id="expenseForm" class="finance-form">
+            <input id="expenseName" placeholder="What did you spend on?" maxlength="90" required>
+            <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Amount (₹)" required>
+            <select id="expenseCategory" aria-label="Expense flair"></select>
+            <button type="submit" class="btn">Save expense</button>
+          </form>
+          <div class="tiny" style="margin-top:8px">Date and time are added automatically from your device.</div>
+        </div>
+
+        <div class="panel" id="financeFlairPanel" hidden style="margin-bottom:14px">
+          <h2>Manage flairs</h2>
+          <div class="sub" style="margin:4px 0 10px">Create categories such as food, rent, travel or bills.</div>
+          <form id="financeFlairForm" class="finance-flair-form">
+            <input id="financeFlairName" placeholder="New flair name" maxlength="28" required>
+            <button type="submit" class="btn light">Add flair</button>
+          </form>
+          <div id="financeFlairList" class="legend"></div>
+        </div>
+
+        <div class="section-head" style="margin-top:22px">
+          <h2>This month's expenses</h2>
+          <button type="button" class="btn light small" id="manageFinanceFlairs">Manage flairs</button>
+        </div>
+        <div class="list" id="financeExpenseList"></div>
+      </section>
+
       <!-- SETTINGS -->
       <section class="page" id="page-settings">
         <div class="section-head"><div><h1>Settings</h1></div></div>
@@ -807,12 +884,13 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
           <button type="button" class="pill active" data-settab="logs">Logs</button>
           <button type="button" class="pill" data-settab="goals">Goals</button>
           <button type="button" class="pill" data-settab="theme">Theme</button>
+          <button type="button" class="pill" data-settab="customize">Customize</button>
         </div>
 
         <div id="settingsTab-logs"><div class="grid" id="logsDayList"></div></div>
 
         <div id="settingsTab-goals" hidden>
-          <div class="panel goals-card">
+          <div class="panel goals-card" data-tracker="calories">
             <h2>Calories goals</h2>
             <div class="setting-row"><span>Calories (kcal)</span><input type="number" id="goalCalories" min="0"></div>
             <div class="setting-row"><span>Protein (g)</span><input type="number" id="goalProtein" min="0"></div>
@@ -823,7 +901,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
             <div style="display:flex;justify-content:flex-end;margin-top:15px"><button type="button" class="btn" id="saveCaloriesGoals">Save calories goals</button></div>
           </div>
 
-          <div class="panel goals-card">
+          <div class="panel goals-card" data-tracker="studies">
             <h2>Studies chronological plan</h2>
             <div class="sub" style="margin:4px 0 12px">Add topics in chronological order. The next incomplete topic appears at the top of Studies.</div>
             <form id="studyPlanForm" style="display:flex;gap:8px;margin-bottom:12px">
@@ -833,6 +911,16 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
             </form>
             <div class="grid" style="gap:8px" id="studyPlanEditorList"></div>
           </div>
+
+          <div class="panel goals-card" data-tracker="finances">
+            <h2>Finance goals</h2>
+            <div class="sub" style="margin:4px 0 12px">Set your expected monthly income and savings targets. Expenses are compared against these amounts automatically.</div>
+            <div class="setting-row"><span>Monthly income (₹)</span><input type="number" id="financeGoalIncome" min="0" step="0.01"></div>
+            <div class="setting-row"><span>Monthly savings target (₹)</span><input type="number" id="financeGoalMonthlySave" min="0" step="0.01"></div>
+            <div class="setting-row"><span>Long-term savings target (₹)</span><input type="number" id="financeGoalLongTerm" min="0" step="0.01"></div>
+            <div class="setting-row"><span>Current savings balance (₹)</span><input type="number" id="financeGoalStartingSavings" min="0" step="0.01"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:15px"><button type="button" class="btn" id="saveFinanceGoals">Save finance goals</button></div>
+          </div>
         </div>
 
         <div id="settingsTab-theme" hidden>
@@ -840,8 +928,9 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
             <h2>Appearance mode</h2>
             <div class="setting-row">
               <div><div>Base brightness</div><div class="tiny">Switch between Dark and Light surfaces</div></div>
-              <div style="display:flex;gap:8px">
-                <button type="button" class="btn small" id="modeDarkBtn">Dark</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn small" id="modeBlackBtn">Black</button>
+                <button type="button" class="btn light small" id="modeDarkBtn">Dark</button>
                 <button type="button" class="btn light small" id="modeLightBtn">Light</button>
               </div>
             </div>
@@ -853,6 +942,19 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
               <div><div>Yesterday highlight color</div><div class="tiny">Default: Red</div></div>
               <div class="color-choice-row" id="yesterdayColorChips"></div>
             </div>
+          </div>
+        </div>
+
+        <div id="settingsTab-customize" hidden>
+          <div class="panel goals-card">
+            <h2>Visible trackers</h2>
+            <div class="sub" style="margin:4px 0 8px">Tick the trackers you want to see in navigation and on your Home dashboard. Hiding a tracker does not delete its saved data.</div>
+            <div id="trackerVisibilityList"></div>
+          </div>
+          <div class="panel goals-card">
+            <h2>Date view</h2>
+            <div class="sub" style="margin:4px 0 12px">DAYZERO reads your device's date and time automatically. Switch to yesterday only when you need to review or edit the previous day.</div>
+            <div class="setting-row"><span>Today / Yesterday view</span><button type="button" class="time-shift-btn" id="settingsTimeShiftToggle">Yesterday</button></div>
           </div>
         </div>
       </section>
@@ -923,8 +1025,6 @@ function parseLocalDate(dateStr) {
   return new Date(y, m - 1, d, 12, 0, 0, 0);
 }
 
-let baseVirtualMs = new Date(2026, 10, 29, 21, 0, 0, 0).getTime();
-let anchorPerfMs = performance.now();
 let clockInterval = null;
 let isYesterdayShift = false;
 let carouselMonthIndex = 5;
@@ -932,8 +1032,8 @@ let pendingTopicForStatus = null;
 const expandedDays = new Set();
 const expandedCats = new Set();
 
-const getVirtualNow = () => new Date(baseVirtualMs + (performance.now() - anchorPerfMs));
-const getVirtualISO = () => { const d = getVirtualNow(); return `${toLocalDateStr(d)}T${toLocalTimeStr(d)}:${pad2(d.getSeconds())}`; };
+const getVirtualNow = () => new Date();
+const getVirtualISO = () => getVirtualNow().toISOString();
 const clockToday = () => toLocalDateStr(getVirtualNow());
 function getYesterdayStr() {
   const d = parseLocalDate(clockToday());
@@ -960,8 +1060,16 @@ function buildZeroDayTemplate() {
       { id: 'sp-2', title: 'Applied Practice & Drills', estMin: 45, completed: false, order: 1 }
     ],
     goals: { calories: 3500, protein: 130, carbs: 480, fat: 118, fiber: 35, water: 3 },
+    finance: {
+      expenses: [],
+      categories: ['Food', 'Rent', 'Transport', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Other'],
+      goals: { monthlyIncome: 0, monthlySavings: 0, longTermSavings: 0, startingSavings: 0 },
+      monthlyIncomeByMonth: {}
+    },
+    trackerVisibility: { reminders: true, calories: true, fitness: true, studies: true, finances: true },
     water: {},
-    theme: { mode: 'dark', todayColor: 'purple', yesterdayColor: 'red' },
+    waterEntries: [],
+    theme: { mode: 'black', todayColor: 'purple', yesterdayColor: 'red' },
     activity: {},
     session: { loginTime: '', logoutTime: '' }
   };
@@ -972,7 +1080,24 @@ let data = buildZeroDayTemplate();
 // Merge loaded data over the template so older files still work (missing goals/water get defaults)
 function loadData(obj) {
   const t = buildZeroDayTemplate();
-  data = { ...t, ...obj, goals: { ...t.goals, ...(obj.goals || {}) }, theme: { ...t.theme, ...(obj.theme || {}) }, water: { ...(obj.water || {}) }, activity: { ...(obj.activity || {}) } };
+  data = {
+    ...t,
+    ...obj,
+    goals: { ...t.goals, ...(obj.goals || {}) },
+    theme: { ...t.theme, ...(obj.theme || {}) },
+    trackerVisibility: { ...t.trackerVisibility, ...(obj.trackerVisibility || {}) },
+    finance: {
+      ...t.finance,
+      ...(obj.finance || {}),
+      expenses: Array.isArray(obj.finance?.expenses) ? obj.finance.expenses : [],
+      categories: Array.isArray(obj.finance?.categories) && obj.finance.categories.length ? obj.finance.categories : t.finance.categories,
+      goals: { ...t.finance.goals, ...(obj.finance?.goals || {}) },
+      monthlyIncomeByMonth: { ...(obj.finance?.monthlyIncomeByMonth || {}) }
+    },
+    water: { ...(obj.water || {}) },
+    waterEntries: Array.isArray(obj.waterEntries) ? obj.waterEntries : [],
+    activity: { ...(obj.activity || {}) }
+  };
 }
 
 const hexToRgb = hex => {
@@ -987,7 +1112,7 @@ function mixHex(hex, toward, amount) {
 }
 
 function applyThemeSettings() {
-  const theme = data.theme || { mode: 'dark', todayColor: 'purple', yesterdayColor: 'red' };
+  const theme = data.theme || { mode: 'black', todayColor: 'purple', yesterdayColor: 'red' };
   const isLight = theme.mode === 'light';
   document.body.classList.toggle('light-mode', isLight);
 
@@ -1007,6 +1132,13 @@ function applyThemeSettings() {
     set('--ink', mixHex(activeAccent, '#141814', 0.14));
     set('--muted', mixHex(activeAccent, '#5b645a', 0.28));
     set('--line', mixHex(activeAccent, '#dce2da', 0.45));
+  } else if (theme.mode === 'black') {
+    set('--bg', '#000000');
+    set('--panel', '#090909');
+    set('--panel-2', '#121212');
+    set('--ink', '#f4f4f5');
+    set('--muted', '#969696');
+    set('--line', '#262626');
   } else {
     set('--bg', mixHex(activeAccent, '#0e100e', 0.90));
     set('--panel', mixHex(activeAccent, '#161916', 0.83));
@@ -1016,9 +1148,11 @@ function applyThemeSettings() {
     set('--line', mixHex(activeAccent, '#2a302a', 0.52));
   }
 
-  const shiftBtn = $('#timeShiftToggle');
-  shiftBtn.textContent = isYesterdayShift ? `Yesterday (${fmtDate(getYesterdayStr())}) · Today` : 'Yesterday';
-  shiftBtn.classList.toggle('active-shift', isYesterdayShift);
+  const shiftBtn = $('#settingsTimeShiftToggle');
+  if (shiftBtn) {
+    shiftBtn.textContent = isYesterdayShift ? `Yesterday (${fmtDate(getYesterdayStr())}) · Back to today` : 'Switch to yesterday';
+    shiftBtn.classList.toggle('active-shift', isYesterdayShift);
+  }
 }
 
 function toast(msg) {
@@ -1032,11 +1166,6 @@ function toast(msg) {
 const save = () => renderAll();
 
 /* Gate */
-function showGateStep(step) {
-  $('#gateLoginView').style.display = step === 'login' ? 'flex' : 'none';
-  $('#gateDateView').style.display = step === 'date' ? 'flex' : 'none';
-}
-
 // Parse a plain JSON backup file; returns the object or throws
 function parseBackupText(text) {
   const parsed = JSON.parse(text);
@@ -1045,7 +1174,7 @@ function parseBackupText(text) {
   return parsed;
 }
 
-$('#openNewUserBtn').onclick = () => { data = buildZeroDayTemplate(); showGateStep('date'); };
+$('#openNewUserBtn').onclick = () => { data = buildZeroDayTemplate(); enterApp(); };
 $('#gateUploadBtn').onclick = () => $('#gateFileInput').click();
 $('#gateFileInput').onchange = e => {
   const file = e.target.files[0];
@@ -1056,7 +1185,7 @@ $('#gateFileInput').onchange = e => {
     try {
       loadData(parseBackupText(r.result));
       $('#gateFileStatus').textContent = '';
-      showGateStep('date');
+      enterApp();
     } catch (err) {
       const msg = err.message === 'encrypted' ? 'This is an old encrypted backup and can’t be opened' : 'Invalid backup file';
       $('#gateFileStatus').textContent = msg;
@@ -1066,14 +1195,21 @@ $('#gateFileInput').onchange = e => {
   r.readAsText(file);
 };
 
-function startLiveClock(dateStr, timeStr) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const [hh, mm] = timeStr.split(':').map(Number);
-  baseVirtualMs = new Date(y, m - 1, d, hh || 0, mm || 0, 0, 0).getTime();
-  anchorPerfMs = performance.now();
+function startLiveClock() {
   if (clockInterval) clearInterval(clockInterval);
   updateDateLabels();
   clockInterval = setInterval(updateDateLabels, 1000);
+}
+
+function enterApp() {
+  isYesterdayShift = false;
+  startLiveClock();
+  data.session = data.session || {};
+  data.session.loginTime = getVirtualISO();
+  $('#startupGate').classList.add('hidden');
+  $('#mainApp').hidden = false;
+  applyThemeSettings();
+  renderAll();
 }
 
 function updateDateLabels() {
@@ -1087,22 +1223,18 @@ function updateDateLabels() {
   $('#heroDay').textContent = isYesterdayShift ? 'EDITING YESTERDAY' : 'MAKE TODAY COUNT';
 }
 
-$('#gateConfirmBtn').onclick = () => {
-  isYesterdayShift = false;
-  startLiveClock($('#gateDateInput').value || '2026-11-29', $('#gateTimeInput').value || '21:00');
-  data.session = data.session || {};
-  data.session.loginTime = getVirtualISO();
-  $('#startupGate').classList.add('hidden');
-  $('#mainApp').hidden = false;
-  renderAll();
-};
-
-$('#timeShiftToggle').onclick = () => {
+function toggleYesterdayView() {
   isYesterdayShift = !isYesterdayShift;
   renderAll();
   updateDateLabels();
+  renderSettingsCustomize();
   toast(isYesterdayShift ? `Switched to Yesterday (${fmtDate(today())})` : 'Switched to Today');
-};
+}
+
+// The date-view control is placed in Settings → Customize.
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'settingsTimeShiftToggle') toggleYesterdayView();
+});
 
 /* Navigation */
 function go(page) {
@@ -1140,7 +1272,7 @@ function renderReminders() {
       const remObj = data.reminders.find(x => x.id === b.dataset.remCheck);
       if (remObj) {
         data.completedReminders = data.completedReminders || [];
-        data.completedReminders.push({ ...remObj, done: true, completedDate: today(), completedTime: toLocalTimeStr(getVirtualNow()) });
+        data.completedReminders.push({ ...remObj, done: true, completedDate: today(), completedTime: toLocalTimeStr(getVirtualNow()), completedAt: getVirtualISO() });
       }
       addActivity('reminders');
       data.reminders = data.reminders.filter(x => x.id !== b.dataset.remCheck);
@@ -1153,14 +1285,23 @@ function renderReminders() {
   });
 }
 
-$('#showReminderForm').onclick = () => { $('#reminderFormPanel').hidden = !$('#reminderFormPanel').hidden; };
+$('#showReminderForm').onclick = () => {
+  $('#reminderFormPanel').hidden = !$('#reminderFormPanel').hidden;
+  if (!$('#reminderFormPanel').hidden) {
+    const now = getVirtualNow();
+    if (!$('#reminderDate').value) $('#reminderDate').value = today();
+    if (!$('#reminderTime').value) $('#reminderTime').value = toLocalTimeStr(now);
+  }
+};
 $('#reminderForm').onsubmit = e => {
   e.preventDefault();
+  const reminderNow = getVirtualNow();
   data.reminders.push({
     id: uid(),
     name: $('#reminderName').value.trim(),
     date: $('#reminderDate').value || today(),
-    time: $('#reminderTime').value,
+    time: $('#reminderTime').value || toLocalTimeStr(reminderNow),
+    createdAt: reminderNow.toISOString(),
     priority: +$('#reminderPriority').value || 4,
     done: false,
     order: data.reminders.length
@@ -1197,6 +1338,8 @@ function addWater(ml) {
   data.water = data.water || {};
   const k = today();
   data.water[k] = Math.max(0, waterMl(k) + ml);
+  data.waterEntries = data.waterEntries || [];
+  data.waterEntries.push({ id: uid(), date: k, time: toLocalTimeStr(getVirtualNow()), ml, createdAt: getVirtualISO() });
   if (ml > 0) addActivity('calories', k);
   save();
 }
@@ -1294,12 +1437,12 @@ $('#saveMealItems').onclick = () => {
   if (!checked.length) { toast('Select an ingredient'); return; }
   const mealName = window.activeMealName || 'Breakfast';
   let m = data.meals.find(x => x.date === today() && x.name === mealName);
-  if (!m) { m = { id: uid(), date: today(), name: mealName, items: [] }; data.meals.push(m); }
+  if (!m) { m = { id: uid(), date: today(), name: mealName, createdAt: getVirtualISO(), items: [] }; data.meals.push(m); }
   checked.forEach(c => {
     const f = data.foods.find(x => x.id === c.dataset.foodCheck);
     if (!f) return;
     const val = Number($(`[data-food-slider="${f.id}"]`).value) || 1;
-    m.items.push({ foodId: f.id, amount: val, mult: f.unitType === 'quantity' ? val : val / 100, displayLabel: f.unitType === 'quantity' ? `${val} qty` : `${val} g` });
+    m.items.push({ foodId: f.id, amount: val, mult: f.unitType === 'quantity' ? val : val / 100, displayLabel: f.unitType === 'quantity' ? `${val} qty` : `${val} g`, createdAt: getVirtualISO() });
   });
   addActivity('calories');
   save();
@@ -1337,6 +1480,118 @@ function renderFoodLibrary() {
 $('#openTrack').onclick = () => { renderFoodPicker(); $('#trackModal').classList.add('show'); };
 $('#manageFoods').onclick = () => { renderFoodLibrary(); $('#foodModal').classList.add('show'); };
 $$('[data-close]').forEach(b => { b.onclick = () => $('#' + b.dataset.close).classList.remove('show'); });
+
+/* FINANCES */
+const financeMonthKey = (date = getVirtualNow()) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
+const money = amount => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(amount) || 0);
+const financeCurrentMonthExpenses = () => {
+  const month = financeMonthKey();
+  return (data.finance?.expenses || []).filter(x => String(x.date || '').slice(0, 7) === month);
+};
+function financeIncomeForMonth(month) {
+  const f = data.finance || {};
+  if (Object.prototype.hasOwnProperty.call(f.monthlyIncomeByMonth || {}, month)) return Number(f.monthlyIncomeByMonth[month]) || 0;
+  return Number(f.goals?.monthlyIncome) || 0;
+}
+function financeTotals() {
+  const f = data.finance || { expenses: [], goals: {}, monthlyIncomeByMonth: {} };
+  const month = financeMonthKey();
+  const currentExpenses = financeCurrentMonthExpenses();
+  const spent = currentExpenses.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+  const income = financeIncomeForMonth(month);
+  const left = income - spent;
+  const monthlySaved = Math.max(0, left);
+  const months = new Set([month, ...Object.keys(f.monthlyIncomeByMonth || {})]);
+  (f.expenses || []).forEach(x => { if (x.date) months.add(String(x.date).slice(0, 7)); });
+  let cumulativeNet = Number(f.goals?.startingSavings) || 0;
+  months.forEach(m => {
+    const monthSpent = (f.expenses || []).filter(x => String(x.date || '').slice(0, 7) === m).reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+    cumulativeNet += financeIncomeForMonth(m) - monthSpent;
+  });
+  return { income, spent, left, monthlySaved, cumulativeSaved: Math.max(0, cumulativeNet), expenses: currentExpenses };
+}
+function categoryHue(name) {
+  let hash = 0;
+  for (const ch of String(name || '')) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+  return Math.abs(hash) % 360;
+}
+function renderFinanceFlairs() {
+  const categories = data.finance.categories || [];
+  const select = $('#expenseCategory');
+  const previous = select.value;
+  select.innerHTML = categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if (categories.includes(previous)) select.value = previous;
+  $('#financeFlairList').innerHTML = categories.map(c => `<span class="finance-flair" style="border-color:hsl(${categoryHue(c)} 60% 42%);background:hsl(${categoryHue(c)} 55% 24%)">${esc(c)}</span>`).join('');
+}
+function renderFinance() {
+  const f = data.finance;
+  if (!f.monthlyIncomeByMonth) f.monthlyIncomeByMonth = {};
+  const monthKey = financeMonthKey();
+  if (!Object.prototype.hasOwnProperty.call(f.monthlyIncomeByMonth, monthKey)) f.monthlyIncomeByMonth[monthKey] = Number(f.goals.monthlyIncome) || 0;
+  const t = financeTotals();
+  $('#financeMonthLabel').textContent = getVirtualNow().toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  $('#financeIncome').textContent = money(t.income);
+  $('#financeSpent').textContent = money(t.spent);
+  $('#financeExpenseCount').textContent = `${t.expenses.length} ${t.expenses.length === 1 ? 'expense' : 'expenses'}`;
+  $('#financeLeft').textContent = money(t.left);
+  $('#financeLeft').style.color = t.left < 0 ? 'var(--red)' : 'var(--ink)';
+  $('#financeSaved').textContent = money(t.monthlySaved);
+  const monthlyGoal = Number(f.goals.monthlySavings) || 0;
+  const monthlyPct = monthlyGoal > 0 ? Math.min(100, Math.max(0, t.monthlySaved / monthlyGoal * 100)) : 0;
+  $('#financeSavedGoal').textContent = monthlyGoal ? `${money(monthlyGoal)} monthly target` : 'Add a monthly savings target in Settings → Goals';
+  $('#financeSavingsCaption').textContent = monthlyGoal ? `${money(t.monthlySaved)} of ${money(monthlyGoal)} saved` : 'Set a monthly savings target in Settings → Goals';
+  $('#financeSavingsPercent').textContent = monthlyGoal ? `${Math.round(monthlyPct)}%` : '—';
+  $('#financeSavingsBar').style.width = monthlyPct + '%';
+  const longGoal = Number(f.goals.longTermSavings) || 0;
+  $('#financeLongTermSaved').textContent = `${money(t.cumulativeSaved)} saved`;
+  $('#financeLongTermBar').style.width = longGoal > 0 ? Math.min(100, t.cumulativeSaved / longGoal * 100) + '%' : '0%';
+  $('#financeLongTermCaption').textContent = longGoal ? `${money(t.cumulativeSaved)} of ${money(longGoal)} long-term target` : 'Set a long-term savings target in Settings → Goals.';
+  renderFinanceFlairs();
+
+  const rows = t.expenses.slice().sort((a, b) => String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')));
+  $('#financeExpenseList').innerHTML = rows.length ? rows.map(x => {
+    const dt = x.createdAt ? new Date(x.createdAt) : null;
+    const time = dt && !Number.isNaN(dt.getTime()) ? dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : (x.time || '');
+    return `<div class="finance-expense">
+      <div class="finance-expense-main">
+        <div class="finance-expense-name">${esc(x.name)}</div>
+        <div class="finance-meta"><span class="finance-flair" style="border-color:hsl(${categoryHue(x.category)} 60% 42%);background:hsl(${categoryHue(x.category)} 55% 24%)">${esc(x.category || 'Other')}</span><span>${esc(fmtDate(x.date))}${time ? ' · ' + esc(time) : ''}</span></div>
+      </div>
+      <strong class="finance-amount">${money(x.amount)}</strong>
+      <button type="button" class="icon-btn" title="Delete expense" data-expense-del="${x.id}">×</button>
+    </div>`;
+  }).join('') : '<div class="panel empty">No expenses logged this month. Add your first expense above.</div>';
+  $$('[data-expense-del]').forEach(b => { b.onclick = () => { f.expenses = f.expenses.filter(x => x.id !== b.dataset.expenseDel); save(); toast('Expense deleted'); }; });
+}
+
+$('#showExpenseForm').onclick = () => { $('#expenseFormPanel').hidden = !$('#expenseFormPanel').hidden; if (!$('#expenseFormPanel').hidden) $('#expenseName').focus(); };
+$('#expenseForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('#expenseName').value.trim();
+  const amount = Number($('#expenseAmount').value);
+  if (!name || !(amount > 0) || !Number.isFinite(amount)) { toast('Enter an expense name and valid amount'); return; }
+  const now = getVirtualNow();
+  const month = financeMonthKey(now);
+  if (!Object.prototype.hasOwnProperty.call(data.finance.monthlyIncomeByMonth, month)) data.finance.monthlyIncomeByMonth[month] = Number(data.finance.goals.monthlyIncome) || 0;
+  const expenseDate = today();
+  data.finance.expenses.push({ id: uid(), name, amount: round(amount), category: $('#expenseCategory').value || 'Other', date: expenseDate, time: toLocalTimeStr(now), createdAt: now.toISOString() });
+  addActivity('finances', expenseDate);
+  e.target.reset();
+  $('#expenseFormPanel').hidden = true;
+  save();
+  toast('Expense saved with device date and time');
+};
+$('#manageFinanceFlairs').onclick = () => { $('#financeFlairPanel').hidden = !$('#financeFlairPanel').hidden; renderFinanceFlairs(); };
+$('#financeFlairForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('#financeFlairName').value.trim();
+  if (!name) return;
+  if (data.finance.categories.some(c => c.toLowerCase() === name.toLowerCase())) { toast('That flair already exists'); return; }
+  data.finance.categories.push(name);
+  $('#financeFlairName').value = '';
+  renderFinanceFlairs();
+  toast('New flair added');
+};
 
 /* FITNESS */
 function renderFitness() {
@@ -1397,7 +1652,7 @@ $('#saveWorkout').onclick = () => {
   if (!w.exercises.length) { toast('Add an exercise first'); return; }
   w.duration = +$('#workoutDurationInput').value || 0;
   w.cardio = $('#cardioEnabled').checked ? { pace: $('#cardioPace').value, time: +$('#cardioTime').value || 0, effort: $('#cardioEffort').value } : null;
-  data.workouts.push({ ...JSON.parse(JSON.stringify(w)), date: today() });
+  data.workouts.push({ ...JSON.parse(JSON.stringify(w)), date: today(), createdAt: getVirtualISO() });
   addActivity('fitness');
   window.currentWorkout = null;
   save();
@@ -1409,7 +1664,7 @@ const getOrderedStudyPlan = () => (data.studyPlan || []).slice().sort((a, b) => 
 
 function recordStudySession(topicTitle, mins) {
   const cleanMins = Math.max(1, Number(mins) || 1);
-  data.study.push({ id: uid(), date: today(), topic: topicTitle || 'Study session', minutes: cleanMins });
+  data.study.push({ id: uid(), date: today(), topic: topicTitle || 'Study session', minutes: cleanMins, createdAt: getVirtualISO() });
   addActivity('studies');
   pendingTopicForStatus = { title: topicTitle, minutes: cleanMins };
   save();
@@ -1509,12 +1764,32 @@ const CAT_META = {
   calories: { label: 'Calories', cssVar: 'var(--red)' },
   reminders: { label: 'Reminders', cssVar: 'var(--green)' },
   fitness: { label: 'Fitness', cssVar: 'var(--yellow)' },
-  studies: { label: 'Studies', cssVar: 'var(--blue)' }
+  studies: { label: 'Studies', cssVar: 'var(--blue)' },
+  finances: { label: 'Finances', cssVar: 'var(--finance)' }
 };
 const CATS = Object.keys(CAT_META);
-
+const TRACKER_LABELS = { reminders: 'Reminders', calories: 'Calories', fitness: 'Fitness', studies: 'Studies', finances: 'Finances' };
+function trackerIsVisible(key) { return data.trackerVisibility?.[key] !== false; }
+function updateTrackerVisibility() {
+  Object.keys(TRACKER_LABELS).forEach(key => {
+    const visible = trackerIsVisible(key);
+    $$(`[data-tracker="${key}"]`).forEach(el => {
+      if (el.classList.contains('page')) {
+        el.hidden = !visible;
+        if (!visible) el.classList.remove('active');
+      } else {
+        el.hidden = !visible;
+      }
+    });
+  });
+  const activePage = $('.page.active');
+  if (!activePage || activePage.hidden) {
+    $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-home'));
+    $$('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === 'home'));
+  }
+}
 function renderDayBoxFillHtml(acts) {
-  const unique = [...new Set((acts || []).filter(a => CAT_META[a]))];
+  const unique = [...new Set((acts || []).filter(a => CAT_META[a] && trackerIsVisible(a)))];
   if (!unique.length) return '';
   return `<div class="fill-layer cols-${unique.length}">${unique.map(c => `<div class="fill-seg" style="background:${CAT_META[c].cssVar}"></div>`).join('')}</div>`;
 }
@@ -1609,9 +1884,14 @@ function renderHome() {
   $('#dashStudy').innerHTML = studies.reduce((s, x) => s + x.minutes, 0) + ' <span class="tiny">min</span>';
   $('#dashStudyList').innerHTML = studies.slice(-2).map(s => `<div class="due-item"><span>${esc(s.topic)}</span><span>${s.minutes}m</span></div>`).join('') || '<div class="tiny">Nothing logged yet</div>';
 
+  const fin = financeTotals();
+  $('#dashFinanceSpent').textContent = money(fin.spent);
+  $('#dashFinanceList').innerHTML = `<div class="due-item"><span>Left</span><strong>${money(fin.left)}</strong></div><div class="due-item"><span>Saved</span><strong>${money(fin.monthlySaved)}</strong></div>`;
+
   let streak = 0;
   const d = parseLocalDate(today());
-  while (data.activity[toLocalDateStr(d)]?.length) { streak++; d.setDate(d.getDate() - 1); }
+  const visibleActivity = dateStr => (data.activity[dateStr] || []).some(a => CAT_META[a] && trackerIsVisible(a));
+  while (visibleActivity(toLocalDateStr(d))) { streak++; d.setDate(d.getDate() - 1); }
   $('#streakText').textContent = streak + ' day streak';
   renderCarousel();
 }
@@ -1621,15 +1901,16 @@ $$('[data-settab]').forEach(btn => {
   btn.onclick = () => {
     const tab = btn.dataset.settab;
     $$('[data-settab]').forEach(b => b.classList.toggle('active', b.dataset.settab === tab));
-    ['logs', 'goals', 'theme'].forEach(t => { $('#settingsTab-' + t).hidden = tab !== t; });
+    ['logs', 'goals', 'theme', 'customize'].forEach(t => { $('#settingsTab-' + t).hidden = tab !== t; });
     if (tab === 'logs') renderDayLogs();
     if (tab === 'goals') renderGoalsTab();
     if (tab === 'theme') renderThemeTab();
+    if (tab === 'customize') renderSettingsCustomize();
   };
 });
 
 function renderPieSvg(acts) {
-  const unique = [...new Set((acts || []).filter(a => CAT_META[a]))];
+  const unique = [...new Set((acts || []).filter(a => CAT_META[a] && trackerIsVisible(a)))];
   if (!unique.length) return `<svg width="78" height="78" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="5"/></svg>`;
   const r = 14, c = 2 * Math.PI * r, segLen = c / unique.length;
   const circles = unique.map((cat, i) =>
@@ -1688,6 +1969,13 @@ function buildCategoryCardContent(dStr, cat) {
     return `<div class="log-total-bar"><strong>${tot} min total</strong></div>` +
       ss.map(s => `<div class="log-item-row"><span>${esc(s.topic)}</span><span class="tiny">${s.minutes} min</span></div>`).join('');
   }
+  if (cat === 'finances') {
+    const exps = (data.finance?.expenses || []).filter(x => x.date === dStr);
+    if (!exps.length) return '<div class="muted">No expenses logged.</div>';
+    const total = exps.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+    return `<div class="log-total-bar"><strong>${money(total)} total</strong><span class="tiny">${exps.length} ${exps.length === 1 ? 'expense' : 'expenses'}</span></div>` +
+      exps.map(x => `<div class="log-item-row"><span>${esc(x.name)} <span class="tiny">· ${esc(x.category || 'Other')}</span></span><span class="tiny">${money(x.amount)}${x.time ? ' · ' + esc(x.time) : ''}</span></div>`).join('');
+  }
   const hasRem = (data.activity[dStr] || []).includes('reminders');
   const doneRems = (data.completedReminders || []).filter(r => r.completedDate === dStr);
   const openRems = (data.reminders || []).filter(r => r.date === dStr);
@@ -1709,7 +1997,8 @@ function renderDayLogs() {
     ...(data.completedReminders || []).map(r => r.completedDate),
     ...(data.meals || []).map(m => m.date),
     ...(data.workouts || []).map(w => w.date),
-    ...(data.study || []).map(s => s.date)
+    ...(data.study || []).map(s => s.date),
+    ...(data.finance?.expenses || []).map(x => x.date)
   ])].filter(Boolean).sort((a, b) => b.localeCompare(a));
 
   const container = $('#logsDayList');
@@ -1720,7 +2009,9 @@ function renderDayLogs() {
     const acts = data.activity[dStr] || [];
     const dateTitle = parseLocalDate(dStr).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
-    const catCardsHtml = CATS.map(cat => {
+    const visibleCats = CATS.filter(trackerIsVisible);
+    const visibleActs = visibleCats.filter(cat => acts.includes(cat));
+    const catCardsHtml = visibleCats.map(cat => {
       const catKey = `${dStr}:${cat}`;
       const isCatOpen = expandedCats.has(catKey);
       const meta = CAT_META[cat];
@@ -1741,14 +2032,14 @@ function renderDayLogs() {
       <div class="day-accordion">
         <button type="button" class="day-acc-trigger" data-day-btn="${dStr}">
           <span>${dateTitle}</span>
-          <span class="tiny">${acts.length}/4 · ${isDayOpen ? '▾' : '▸'}</span>
+          <span class="tiny">${visibleActs.length}/${visibleCats.length} · ${isDayOpen ? '▾' : '▸'}</span>
         </button>
         <div class="day-acc-panel${isDayOpen ? ' open' : ''}">
           <div class="day-summary-box">
             ${renderPieSvg(acts)}
             <div class="pie-legend">
-              <div><strong>Daily breakdown (${acts.length}/4)</strong></div>
-              ${CATS.map(c => `<div class="pie-legend-item"><i class="swatch" style="background:${CAT_META[c].cssVar}"></i><span>${CAT_META[c].label}: ${acts.includes(c) ? 'Completed' : 'Not logged'}</span></div>`).join('')}
+              <div><strong>Daily breakdown (${visibleActs.length}/${visibleCats.length})</strong></div>
+              ${visibleCats.map(c => `<div class="pie-legend-item"><i class="swatch" style="background:${CAT_META[c].cssVar}"></i><span>${CAT_META[c].label}: ${acts.includes(c) ? 'Completed' : 'Not logged'}</span></div>`).join('')}
             </div>
           </div>
           <div class="cat-cards-grid">${catCardsHtml}</div>
@@ -1774,6 +2065,10 @@ function renderDayLogs() {
 
 function renderGoalsTab() {
   GOAL_KEYS.forEach(k => { const el = $(goalId(k)); if (el) el.value = data.goals[k] ?? 0; });
+  $('#financeGoalIncome').value = data.finance.goals.monthlyIncome ?? 0;
+  $('#financeGoalMonthlySave').value = data.finance.goals.monthlySavings ?? 0;
+  $('#financeGoalLongTerm').value = data.finance.goals.longTermSavings ?? 0;
+  $('#financeGoalStartingSavings').value = data.finance.goals.startingSavings ?? 0;
 
   const plan = getOrderedStudyPlan();
   $('#studyPlanEditorList').innerHTML = plan.length ? plan.map((p, idx) => `
@@ -1821,11 +2116,46 @@ $('#saveCaloriesGoals').onclick = () => {
   toast('Calories goals saved');
 };
 
+$('#saveFinanceGoals').onclick = () => {
+  data.finance.goals.monthlyIncome = Math.max(0, Number($('#financeGoalIncome').value) || 0);
+  data.finance.goals.monthlySavings = Math.max(0, Number($('#financeGoalMonthlySave').value) || 0);
+  data.finance.goals.longTermSavings = Math.max(0, Number($('#financeGoalLongTerm').value) || 0);
+  data.finance.goals.startingSavings = Math.max(0, Number($('#financeGoalStartingSavings').value) || 0);
+  data.finance.monthlyIncomeByMonth[financeMonthKey()] = data.finance.goals.monthlyIncome;
+  save();
+  toast('Finance goals saved');
+};
+
+function renderSettingsCustomize() {
+  const list = $('#trackerVisibilityList');
+  if (!list) return;
+  list.innerHTML = Object.entries(TRACKER_LABELS).map(([key, label]) => `
+    <div class="tracker-toggle-row">
+      <label for="trackerVisible-${key}"><span class="swatch" style="background:${CAT_META[key].cssVar}"></span>${label}</label>
+      <input type="checkbox" id="trackerVisible-${key}" data-tracker-toggle="${key}" ${trackerIsVisible(key) ? 'checked' : ''} aria-label="Show ${label}">
+    </div>`).join('');
+  $$('[data-tracker-toggle]').forEach(input => {
+    input.onchange = () => {
+      data.trackerVisibility[input.dataset.trackerToggle] = input.checked;
+      updateTrackerVisibility();
+      save();
+      renderSettingsCustomize();
+      toast(`${TRACKER_LABELS[input.dataset.trackerToggle]} ${input.checked ? 'shown' : 'hidden'}`);
+    };
+  });
+  const shift = $('#settingsTimeShiftToggle');
+  if (shift) {
+    shift.textContent = isYesterdayShift ? `Yesterday (${fmtDate(getYesterdayStr())}) · Back to today` : 'Switch to yesterday';
+    shift.classList.toggle('active-shift', isYesterdayShift);
+  }
+}
+
 function renderThemeTab() {
-  data.theme = data.theme || { mode: 'dark', todayColor: 'purple', yesterdayColor: 'red' };
-  const isLight = data.theme.mode === 'light';
-  $('#modeDarkBtn').className = `btn small ${isLight ? 'light' : ''}`;
-  $('#modeLightBtn').className = `btn small ${isLight ? '' : 'light'}`;
+  data.theme = data.theme || { mode: 'black', todayColor: 'purple', yesterdayColor: 'red' };
+  const mode = data.theme.mode || 'black';
+  $('#modeBlackBtn').className = `btn small ${mode === 'black' ? '' : 'light'}`;
+  $('#modeDarkBtn').className = `btn small ${mode === 'dark' ? '' : 'light'}`;
+  $('#modeLightBtn').className = `btn small ${mode === 'light' ? '' : 'light'}`;
 
   const chips = (cur, attr) => COLOR_OPTIONS.map(c =>
     `<button type="button" class="color-chip ${cur === c.id ? 'selected' : ''}" title="${c.label}" style="background:${c.hex}" ${attr}="${c.id}"></button>`).join('');
@@ -1835,18 +2165,22 @@ function renderThemeTab() {
   $$('[data-today-col]').forEach(b => { b.onclick = () => { data.theme.todayColor = b.dataset.todayCol; applyThemeSettings(); renderThemeTab(); toast('Today color updated'); }; });
   $$('[data-yest-col]').forEach(b => { b.onclick = () => { data.theme.yesterdayColor = b.dataset.yestCol; applyThemeSettings(); renderThemeTab(); toast('Yesterday color updated'); }; });
 }
+$('#modeBlackBtn').onclick = () => { data.theme.mode = 'black'; applyThemeSettings(); renderThemeTab(); };
 $('#modeDarkBtn').onclick = () => { data.theme.mode = 'dark'; applyThemeSettings(); renderThemeTab(); };
 $('#modeLightBtn').onclick = () => { data.theme.mode = 'light'; applyThemeSettings(); renderThemeTab(); };
 
-function renderSettings() { renderDayLogs(); renderGoalsTab(); renderThemeTab(); }
+function renderSettings() { renderDayLogs(); renderGoalsTab(); renderThemeTab(); renderSettingsCustomize(); }
 
 function renderAll() {
   applyThemeSettings();
+  updateTrackerVisibility();
   renderReminders();
   renderCalories();
   renderFitness();
   renderStudies();
+  renderFinance();
   renderHome();
+  if ($('#page-settings').classList.contains('active')) renderSettings();
 }
 
 /* Export & Import (plain JSON) */
@@ -1885,11 +2219,9 @@ $('#sidebarImport').onclick = () => $('#sidebarImportFile').click();
 $('#sidebarImportFile').onchange = e => { importBackup(e.target.files[0]); e.target.value = ''; };
 
 function init() {
-  $('#gateDateInput').value = '2026-11-29';
-  $('#gateTimeInput').value = '21:00';
   applyThemeSettings();
   showStudyClock();
-  showGateStep('login');
+  updateTrackerVisibility();
 }
 init();
 </script>
