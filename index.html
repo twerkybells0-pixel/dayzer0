@@ -129,9 +129,10 @@ input::placeholder { color: var(--muted); }
   font-size: 15px; font-weight: 700; width: 100%; touch-action: manipulation;
 }
 .new-user-btn:hover { border-color: var(--today-accent); }
-.gate-page-top { flex-direction: column; align-items: stretch; }
-.gate-page-top .brand { text-align: center; padding: 8px 0; }
-.gate-page-body { margin: auto auto 8vh; }
+.gate-page-top { flex-direction: row; align-items: center; justify-content: space-between; max-width: 560px; }
+.gate-page-top .brand { text-align: left; padding: 8px 0; }
+.gate-page-top .new-user-btn { width:auto; min-width:76px; min-height:38px; padding:8px 13px; border-radius:999px; font-size:12px; }
+.gate-page-body { margin: auto auto 8vh; width:min(100%,560px); padding:0; background:transparent; border:0; }
 
 /* Main App Layout */
 .app { min-height: 100vh; max-width: 1440px; margin: auto; padding: 26px 32px 36px; }
@@ -598,28 +599,28 @@ body.home-active #todayLabel { display:none !important; }
   display:flex !important; flex-direction:column !important; gap:12px !important;
   padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom)) !important;
   background:var(--panel) !important; border-right:1px solid var(--line) !important;
-  z-index:1001 !important; transform:translateX(-105%); visibility:hidden; pointer-events:none;
+  z-index:10010 !important; transform:translate3d(-105%,0,0); visibility:hidden; pointer-events:none;
   transition:transform .22s ease, visibility .22s ease !important;
   box-shadow:18px 0 48px rgba(0,0,0,.32);
 }
 body.drawer-open { overflow:hidden; }
-body.drawer-open .sidebar { transform:translateX(0); visibility:visible; pointer-events:auto; }
+body.drawer-open .sidebar { transform:translate3d(0,0,0); visibility:visible; pointer-events:auto; }
 /* Keep the hamburger reachable above the drawer so the same control opens and closes it. */
 body.drawer-open #sidebarToggle {
-  position:fixed; top:calc(14px + env(safe-area-inset-top)); left:14px; z-index:1003;
+  position:fixed; top:calc(14px + env(safe-area-inset-top)); left:14px; z-index:10020;
   background:var(--panel-2); border-color:var(--line); color:var(--ink);
 }
 body.drawer-open .drawer-head { padding-left:58px; }
-.drawer-backdrop { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.64); backdrop-filter:blur(2px); }
+.drawer-backdrop { position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.64); backdrop-filter:blur(2px); }
 .drawer-backdrop[hidden] { display:none !important; }
 .drawer-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 2px 14px; border-bottom:1px solid var(--line); }
 .drawer-head .brand { font-size:19px; }
 .drawer-close { width:42px; height:42px; border:1px solid var(--line); border-radius:12px; color:var(--ink); background:var(--panel-2); font-size:23px; line-height:1; }
 .sidebar .nav { display:grid !important; width:100% !important; max-width:none !important; overflow:visible !important; padding:8px 0 !important; gap:6px !important; }
-.sidebar .nav button { display:flex !important; width:100% !important; min-height:48px !important; flex:none !important; white-space:normal !important; padding:13px 14px !important; text-align:left !important; }
+.sidebar .nav button { position:relative; z-index:1; display:flex !important; width:100% !important; min-height:52px !important; flex:none !important; white-space:normal !important; padding:13px 14px !important; text-align:left !important; }
 .sidebar .side-bottom { display:grid !important; grid-template-columns:1fr !important; width:100% !important; margin-top:auto !important; gap:8px !important; }
-.sidebar .settings-btn { display:flex !important; width:100% !important; min-height:48px !important; justify-self:stretch !important; padding:13px 14px !important; border-top:1px solid var(--line) !important; border-radius:12px !important; white-space:normal !important; }
-.sidebar-toggle { width:44px; height:44px; min-width:44px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; font-size:20px; touch-action:manipulation; }
+.sidebar .settings-btn { position:relative; z-index:1; display:flex !important; width:100% !important; min-height:52px !important; justify-self:stretch !important; padding:13px 14px !important; border-top:1px solid var(--line) !important; border-radius:12px !important; white-space:normal !important; }
+.sidebar-toggle { position:relative; z-index:10020; width:48px; height:48px; min-width:48px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; font-size:20px; touch-action:manipulation; }
 .topbar-left { flex:1; min-width:0; }
 #homeLogo { user-select:none; -webkit-tap-highlight-color:transparent; }
 .backup-strip { min-height:32px; margin:0 0 16px !important; padding:2px 0 !important; border-bottom:1px solid var(--line); }
@@ -630,7 +631,7 @@ body.drawer-open .drawer-head { padding-left:58px; }
 .gate-page-body { margin:auto; width:min(100%,420px); gap:12px; }
 .new-user-btn, .gate-upload-btn { width:100%; min-height:56px; padding:15px 18px; border-radius:14px; font-size:15px; font-weight:700; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 .new-user-btn { background:color-mix(in srgb,var(--today-accent) 18%,var(--panel)); border:1px solid var(--today-accent); color:var(--ink); }
-.gate-upload-btn { background:var(--panel-2); border:1px solid var(--line); color:var(--ink); }
+.gate-upload-btn { background:var(--panel-2); border:1px solid var(--line); color:var(--ink); min-height:68px !important; font-size:17px !important; border-radius:16px !important; }
 #gateFileStatus { min-height:18px; text-align:center; }
 @media (max-width:900px) {
   .sidebar { position:fixed !important; min-height:0 !important; }
@@ -658,9 +659,9 @@ body.drawer-open .drawer-head { padding-left:58px; }
   <div class="gate-page" id="gateLoginView">
     <div class="gate-page-top">
       <div class="brand">DAYZERO<span style="color:var(--today-accent)">.</span></div>
+      <button type="button" class="new-user-btn" id="openNewUserBtn">＋ New</button>
     </div>
     <div class="gate-page-body">
-      <button type="button" class="new-user-btn" id="openNewUserBtn">Create a new DAYZERO</button>
       <button type="button" class="gate-upload-btn" id="gateUploadBtn">↑　Upload backup</button>
       <input type="file" id="gateFileInput" accept=".json,.txt,application/json" hidden>
       <div id="gateFileStatus" class="tiny" role="status" aria-live="polite"></div>
@@ -1138,7 +1139,7 @@ function buildZeroDayTemplate() {
       goals: { monthlyIncome: 0, monthlySavings: 0, longTermSavings: 0, startingSavings: 0 },
       monthlyIncomeByMonth: {}
     },
-    trackerVisibility: { reminders: true, calories: true, fitness: true, studies: true, finances: true },
+    trackerVisibility: { reminders: false, calories: false, fitness: false, studies: false, finances: false },
     showStreak: false, showHeroGoal: false, heroGoalName: '',
     water: {},
     waterEntries: [],
@@ -1289,6 +1290,7 @@ function enterApp() {
   $('#startupGate').classList.add('hidden');
   $('#mainApp').hidden = false;
   applyThemeSettings();
+  updateTrackerVisibility();
   renderAll();
 }
 
@@ -1349,7 +1351,7 @@ function go(page) {
   if (page === 'settings') renderSettings();
   else renderAll();
 }
-$$('[data-page]').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+document.addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) { e.preventDefault(); go(b.dataset.page); } });
 $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 
 
@@ -1967,6 +1969,7 @@ window.addEventListener('resize', updateCarouselSlideWidths);
 
 /* HOME */
 function renderHome() {
+  updateTrackerVisibility();
   const t = totals();
   $('#dashCalories').innerHTML = (t.calories ? round(t.calories) : '—') + ' <span class="tiny">kcal</span>';
   $('#dashCaloriesGoal').textContent = data.goals.calories ? 'of ' + data.goals.calories.toLocaleString() + ' kcal' : '';
