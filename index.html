@@ -101,7 +101,7 @@ input::placeholder { color: var(--muted); }
 /* Startup Gate */
 .gate-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 100; overflow-y: auto; }
 .gate-overlay.hidden { display: none; }
-.gate-page { min-height: 100vh; display: flex; flex-direction: column; padding: 24px; box-sizing: border-box; }
+.gate-page { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: max(18px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); box-sizing: border-box; }
 .gate-page-top {
   width: 100%;
   max-width: 960px;
@@ -124,15 +124,14 @@ input::placeholder { color: var(--muted); }
   gap: 12px;
 }
 .new-user-btn {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 12px;
-  font-weight: 600;
+  border: 1px solid var(--today-accent); background: color-mix(in srgb, var(--today-accent) 18%, var(--panel));
+  color: var(--ink); border-radius: 14px; padding: 15px 18px; min-height: 52px;
+  font-size: 15px; font-weight: 700; width: 100%; touch-action: manipulation;
 }
 .new-user-btn:hover { border-color: var(--today-accent); }
+.gate-page-top { flex-direction: column; align-items: stretch; }
+.gate-page-top .brand { text-align: center; padding: 8px 0; }
+.gate-page-body { margin: auto auto 8vh; }
 
 /* Main App Layout */
 .app { min-height: 100vh; max-width: 1440px; margin: auto; padding: 26px 32px 36px; }
@@ -153,7 +152,15 @@ input::placeholder { color: var(--muted); }
 }
 .time-shift-btn.active-shift { background: color-mix(in srgb, var(--active-accent) 22%, var(--panel)); }
 
-.layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; }
+.layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; transition: grid-template-columns .2s ease; }
+.layout.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); gap: 0; }
+.layout.sidebar-collapsed .sidebar { display:none; }
+.brand { cursor:pointer; }
+.sidebar-toggle { border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:10px; padding:8px 11px; min-height:40px; }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.backup-strip { display:flex; justify-content:flex-end; margin:0 0 16px; padding:5px 0; border-bottom:1px solid var(--line); }
+.backup-strip button { background:transparent; border:0; color:var(--muted); font-size:11px; padding:5px 10px; }
+.backup-strip button:hover { color:var(--ink); }
 .sidebar { display: flex; flex-direction: column; min-height: calc(100vh - 110px); position: sticky; top: 24px; }
 .nav { display: grid; gap: 7px; }
 .nav button, .settings-btn {
@@ -587,12 +594,9 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
   <div class="gate-page" id="gateLoginView">
     <div class="gate-page-top">
       <div class="brand">DAYZERO<span style="color:var(--today-accent)">.</span></div>
-      <button type="button" class="new-user-btn" id="openNewUserBtn">New User</button>
     </div>
     <div class="gate-page-body">
-      <div class="sub">Your device's date and time will be used automatically.</div>
-      <button type="button" class="btn accent-today" id="gateUploadBtn">Upload backup</button>
-      <input type="file" id="gateFileInput" accept=".json,.txt,application/json" hidden>
+      <button type="button" class="new-user-btn" id="openNewUserBtn">Create your DAYZERO</button>
       <div id="gateFileStatus" class="tiny"></div>
     </div>
   </div>
@@ -601,7 +605,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
 <!-- Main Application -->
 <div class="app" id="mainApp" hidden>
   <header class="topbar">
-    <div class="brand">DAYZERO<span style="color:var(--today-accent)">.</span></div>
+    <div class="topbar-left"><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle tracker sidebar">☰</button><div class="brand" id="homeLogo" role="button" tabindex="0" aria-label="Go to DAYZERO home">DAYZERO<span style="color:var(--today-accent)">.</span></div></div>
     <div class="topbar-right">
       <div class="date" id="todayLabel"></div>
     </div>
@@ -610,7 +614,6 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
   <div class="layout">
     <aside class="sidebar">
       <nav class="nav" id="nav">
-        <button type="button" class="active" data-page="home"><span class="dot"></span>Home</button>
         <button type="button" data-page="reminders" data-tracker="reminders"><span class="dot"></span>Reminders</button>
         <button type="button" data-page="calories" data-tracker="calories"><span class="dot"></span>Calories</button>
         <button type="button" data-page="fitness" data-tracker="fitness"><span class="dot"></span>Fitness</button>
@@ -619,11 +622,6 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
       </nav>
       <div class="side-bottom">
         <button type="button" class="settings-btn" data-page="settings">⚙　Settings</button>
-        <div class="backup-actions">
-          <button type="button" class="btn light" id="sidebarImport">↑ Upload</button>
-          <button type="button" class="btn light" id="sidebarExport">↓ Download</button>
-        </div>
-        <input id="sidebarImportFile" type="file" accept=".json,.txt,application/json" hidden>
       </div>
     </aside>
 
@@ -631,13 +629,14 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
       <!-- HOME -->
       <section class="page active" id="page-home">
         <div class="hero">
-          <div class="hero-label" id="heroDate">YOUR DAY, YOUR PACE</div>
+          <div class="hero-label" id="heroDate" hidden></div>
           <div class="hero-word">DAYZERO<span style="color:var(--today-accent)">.</span></div>
           <div class="hero-foot">
-            <strong id="heroGreeting">Start where you are.</strong>
+            <strong id="heroGreeting">MAKE TODAY COUNT</strong>
             <span id="heroDay"></span>
           </div>
         </div>
+        <div class="backup-strip"><button type="button" id="sidebarExport">↓ Download backup</button></div>
 
         <div class="dashboard-grid">
           <div class="panel dash-card" data-tracker="calories">
@@ -677,11 +676,11 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
           </div>
         </div>
 
-        <div class="panel tracker">
+        <div class="panel tracker" id="streakTrackerPanel" hidden>
           <div class="tracker-head">
             <div>
               <h2>Activity Streak</h2>
-              <div class="sub">Active month centered (80%) with neighboring months peeking (10% / 10%)</div>
+              
             </div>
             <div class="carousel-controls">
               <button type="button" class="btn light small" id="prevMonthBtn">← Prev</button>
@@ -890,6 +889,11 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
         <div id="settingsTab-logs"><div class="grid" id="logsDayList"></div></div>
 
         <div id="settingsTab-goals" hidden>
+          <div class="panel goals-card">
+            <h2>DAYZERO goal</h2>
+            <div class="setting-row"><span>Show a goal on DAYZERO</span><input type="checkbox" id="showHeroGoalToggle" style="width:20px;height:20px;accent-color:var(--active-accent)"></div>
+            <div class="setting-row"><span>Goal name</span><input type="text" id="heroGoalName" placeholder="e.g. Build my future" style="max-width:220px"></div>
+          </div>
           <div class="panel goals-card" data-tracker="calories">
             <h2>Calories goals</h2>
             <div class="setting-row"><span>Calories (kcal)</span><input type="number" id="goalCalories" min="0"></div>
@@ -903,7 +907,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
 
           <div class="panel goals-card" data-tracker="studies">
             <h2>Studies chronological plan</h2>
-            <div class="sub" style="margin:4px 0 12px">Add topics in chronological order. The next incomplete topic appears at the top of Studies.</div>
+            
             <form id="studyPlanForm" style="display:flex;gap:8px;margin-bottom:12px">
               <input id="studyPlanTopicInput" placeholder="Next study topic in chronological order" required>
               <input id="studyPlanEstMin" type="number" min="1" placeholder="Min" style="max-width:85px">
@@ -914,7 +918,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
 
           <div class="panel goals-card" data-tracker="finances">
             <h2>Finance goals</h2>
-            <div class="sub" style="margin:4px 0 12px">Set your expected monthly income and savings targets. Expenses are compared against these amounts automatically.</div>
+            
             <div class="setting-row"><span>Monthly income (₹)</span><input type="number" id="financeGoalIncome" min="0" step="0.01"></div>
             <div class="setting-row"><span>Monthly savings target (₹)</span><input type="number" id="financeGoalMonthlySave" min="0" step="0.01"></div>
             <div class="setting-row"><span>Long-term savings target (₹)</span><input type="number" id="financeGoalLongTerm" min="0" step="0.01"></div>
@@ -927,7 +931,7 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
           <div class="panel goals-card">
             <h2>Appearance mode</h2>
             <div class="setting-row">
-              <div><div>Base brightness</div><div class="tiny">Switch between Dark and Light surfaces</div></div>
+              <div><div>Base brightness</div></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" class="btn small" id="modeBlackBtn">Black</button>
                 <button type="button" class="btn light small" id="modeDarkBtn">Dark</button>
@@ -935,11 +939,11 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
               </div>
             </div>
             <div class="setting-row">
-              <div><div>Today highlight color</div><div class="tiny">Default: Purple</div></div>
+              <div><div>Today highlight color</div></div>
               <div class="color-choice-row" id="todayColorChips"></div>
             </div>
             <div class="setting-row">
-              <div><div>Yesterday highlight color</div><div class="tiny">Default: Red</div></div>
+              <div><div>Yesterday highlight color</div></div>
               <div class="color-choice-row" id="yesterdayColorChips"></div>
             </div>
           </div>
@@ -947,14 +951,17 @@ body.light-mode .day-num { text-shadow: 0 1px 2px rgba(255,255,255,0.85); }
 
         <div id="settingsTab-customize" hidden>
           <div class="panel goals-card">
+            <h2>Home display</h2>
+            <div class="setting-row"><span>Show activity streak</span><input type="checkbox" id="showStreakToggle" style="width:20px;height:20px;accent-color:var(--active-accent)"></div>
+          </div>
+          <div class="panel goals-card">
             <h2>Visible trackers</h2>
-            <div class="sub" style="margin:4px 0 8px">Tick the trackers you want to see in navigation and on your Home dashboard. Hiding a tracker does not delete its saved data.</div>
+            
             <div id="trackerVisibilityList"></div>
           </div>
           <div class="panel goals-card">
             <h2>Date view</h2>
-            <div class="sub" style="margin:4px 0 12px">DAYZERO reads your device's date and time automatically. Switch to yesterday only when you need to review or edit the previous day.</div>
-            <div class="setting-row"><span>Today / Yesterday view</span><button type="button" class="time-shift-btn" id="settingsTimeShiftToggle">Yesterday</button></div>
+            <div class="setting-row"><span>Edit previous day</span><button type="button" class="time-shift-btn" id="settingsTimeShiftToggle">Edit</button></div>
           </div>
         </div>
       </section>
@@ -1055,11 +1062,8 @@ function buildZeroDayTemplate() {
     meals: [],
     workouts: [],
     study: [],
-    studyPlan: [
-      { id: 'sp-1', title: 'Foundations & Core Principles', estMin: 30, completed: false, order: 0 },
-      { id: 'sp-2', title: 'Applied Practice & Drills', estMin: 45, completed: false, order: 1 }
-    ],
-    goals: { calories: 3500, protein: 130, carbs: 480, fat: 118, fiber: 35, water: 3 },
+    studyPlan: [],
+    goals: { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, water: 0 },
     finance: {
       expenses: [],
       categories: ['Food', 'Rent', 'Transport', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Other'],
@@ -1067,6 +1071,7 @@ function buildZeroDayTemplate() {
       monthlyIncomeByMonth: {}
     },
     trackerVisibility: { reminders: true, calories: true, fitness: true, studies: true, finances: true },
+    showStreak: false, showHeroGoal: false, heroGoalName: '',
     water: {},
     waterEntries: [],
     theme: { mode: 'black', todayColor: 'purple', yesterdayColor: 'red' },
@@ -1086,6 +1091,7 @@ function loadData(obj) {
     goals: { ...t.goals, ...(obj.goals || {}) },
     theme: { ...t.theme, ...(obj.theme || {}) },
     trackerVisibility: { ...t.trackerVisibility, ...(obj.trackerVisibility || {}) },
+    showStreak: obj.showStreak === true, showHeroGoal: obj.showHeroGoal === true, heroGoalName: obj.heroGoalName || '',
     finance: {
       ...t.finance,
       ...(obj.finance || {}),
@@ -1175,25 +1181,7 @@ function parseBackupText(text) {
 }
 
 $('#openNewUserBtn').onclick = () => { data = buildZeroDayTemplate(); enterApp(); };
-$('#gateUploadBtn').onclick = () => $('#gateFileInput').click();
-$('#gateFileInput').onchange = e => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      loadData(parseBackupText(r.result));
-      $('#gateFileStatus').textContent = '';
-      enterApp();
-    } catch (err) {
-      const msg = err.message === 'encrypted' ? 'This is an old encrypted backup and can’t be opened' : 'Invalid backup file';
-      $('#gateFileStatus').textContent = msg;
-      toast(msg);
-    }
-  };
-  r.readAsText(file);
-};
+
 
 function startLiveClock() {
   if (clockInterval) clearInterval(clockInterval);
@@ -1219,8 +1207,10 @@ function updateDateLabels() {
   const datePart = dObj.toLocaleDateString(undefined, fmt);
   const activeStr = parseLocalDate(today()).toLocaleDateString(undefined, fmt);
   $('#todayLabel').textContent = isYesterdayShift ? `${activeStr} · Clock ${timeStr}` : `${datePart} ${timeStr}`;
-  $('#heroDate').textContent = (isYesterdayShift ? `YESTERDAY · ${activeStr}` : datePart).toUpperCase();
-  $('#heroDay').textContent = isYesterdayShift ? 'EDITING YESTERDAY' : 'MAKE TODAY COUNT';
+  $('#heroDate').textContent = '';
+  $('#heroDay').textContent = isYesterdayShift ? 'EDITING YESTERDAY' : '';
+  const goalLine = data.showHeroGoal && data.heroGoalName ? data.heroGoalName : (data.showHeroGoal ? 'MAKE TODAY COUNT' : '');
+  $('#heroGreeting').textContent = goalLine;
 }
 
 function toggleYesterdayView() {
@@ -1508,7 +1498,7 @@ function financeTotals() {
     const monthSpent = (f.expenses || []).filter(x => String(x.date || '').slice(0, 7) === m).reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
     cumulativeNet += financeIncomeForMonth(m) - monthSpent;
   });
-  return { income, spent, left, monthlySaved, cumulativeSaved: Math.max(0, cumulativeNet), expenses: currentExpenses };
+  return { income, spent, left, monthlySaved, cumulativeSaved: Math.max(0, cumulativeNet), expenses: currentExpenses, expenseCount: currentExpenses.length };
 }
 function categoryHue(name) {
   let hash = 0;
@@ -1860,7 +1850,7 @@ window.addEventListener('resize', updateCarouselSlideWidths);
 /* HOME */
 function renderHome() {
   const t = totals();
-  $('#dashCalories').innerHTML = round(t.calories) + ' <span class="tiny">kcal</span>';
+  $('#dashCalories').innerHTML = (t.calories ? round(t.calories) : '—') + ' <span class="tiny">kcal</span>';
   $('#dashCaloriesGoal').textContent = 'of ' + (data.goals.calories || 0).toLocaleString() + ' kcal';
   $('#dashCalBar').style.width = Math.min(100, t.calories / (data.goals.calories || 1) * 100) + '%';
   $('#dashWater').textContent = `💧 ${waterL(waterMl())} / ${data.goals.water || 0} L water`;
@@ -1869,30 +1859,31 @@ function renderHome() {
   const doneTodayList = (data.completedReminders || []).filter(r => r.completedDate === today());
   const streakHasRemToday = (data.activity[today()] || []).includes('reminders');
   const doneCount = doneTodayList.length || (streakHasRemToday ? 1 : 0);
-  $('#dashTasks').textContent = `${doneCount}/${remList.length + doneCount}`;
+  $('#dashTasks').textContent = remList.length || doneCount ? `${doneCount}/${remList.length + doneCount}` : '—';
   $('#dashTaskList').innerHTML = remList.slice(0, 2).map(x => `<div class="preview-row"><span class="cut">${esc(x.name)}</span></div>`).join('')
     || doneTodayList.slice(-2).map(x => `<div class="preview-row"><span class="cut" style="text-decoration:line-through;opacity:0.75">✓ ${esc(x.name)}</span></div>`).join('')
     || `<div class="tiny">${streakHasRemToday ? 'Completed today' : 'No open reminders'}</div>`;
 
   const todayWorkouts = (data.workouts || []).filter(w => w.date === today());
   const wMins = todayWorkouts.reduce((s, w) => s + (Number(w.duration) || 0), 0);
-  $('#dashFitness').innerHTML = `${todayWorkouts.length} <span class="tiny">${todayWorkouts.length === 1 ? 'workout' : 'workouts'}</span>`;
+  $('#dashFitness').innerHTML = `${todayWorkouts.length || '—'} <span class="tiny">${todayWorkouts.length === 1 ? 'workout' : 'workouts'}</span>`;
   $('#dashFitnessSub').textContent = wMins ? `${wMins} min logged` : 'logged today';
   $('#dashFitnessList').innerHTML = todayWorkouts.slice(-2).map(w => `<div class="due-item"><span>${esc(w.type)}</span><span>${w.duration || 0}m</span></div>`).join('') || '<div class="tiny">No workout yet</div>';
 
   const studies = (data.study || []).filter(s => s.date === today());
-  $('#dashStudy').innerHTML = studies.reduce((s, x) => s + x.minutes, 0) + ' <span class="tiny">min</span>';
+  $('#dashStudy').innerHTML = (studies.length ? studies.reduce((s, x) => s + x.minutes, 0) : '—') + ' <span class="tiny">min</span>';
   $('#dashStudyList').innerHTML = studies.slice(-2).map(s => `<div class="due-item"><span>${esc(s.topic)}</span><span>${s.minutes}m</span></div>`).join('') || '<div class="tiny">Nothing logged yet</div>';
 
   const fin = financeTotals();
-  $('#dashFinanceSpent').textContent = money(fin.spent);
-  $('#dashFinanceList').innerHTML = `<div class="due-item"><span>Left</span><strong>${money(fin.left)}</strong></div><div class="due-item"><span>Saved</span><strong>${money(fin.monthlySaved)}</strong></div>`;
+  $('#dashFinanceSpent').textContent = fin.expenseCount ? money(fin.spent) : '—';
+  $('#dashFinanceList').innerHTML = fin.expenseCount || fin.income ? `<div class="due-item"><span>Left</span><strong>${money(fin.left)}</strong></div><div class="due-item"><span>Saved</span><strong>${money(fin.monthlySaved)}</strong></div>` : '<div class="tiny">No entries yet</div>';
 
   let streak = 0;
   const d = parseLocalDate(today());
   const visibleActivity = dateStr => (data.activity[dateStr] || []).some(a => CAT_META[a] && trackerIsVisible(a));
   while (visibleActivity(toLocalDateStr(d))) { streak++; d.setDate(d.getDate() - 1); }
   $('#streakText').textContent = streak + ' day streak';
+  const streakPanel = $('#streakTrackerPanel'); if (streakPanel) streakPanel.hidden = !data.showStreak;
   renderCarousel();
 }
 
@@ -2143,9 +2134,12 @@ function renderSettingsCustomize() {
       toast(`${TRACKER_LABELS[input.dataset.trackerToggle]} ${input.checked ? 'shown' : 'hidden'}`);
     };
   });
+  const streakToggle = $('#showStreakToggle'); if (streakToggle) streakToggle.checked = !!data.showStreak;
+  const heroToggle = $('#showHeroGoalToggle'); if (heroToggle) heroToggle.checked = !!data.showHeroGoal;
+  const heroName = $('#heroGoalName'); if (heroName) heroName.value = data.heroGoalName || '';
   const shift = $('#settingsTimeShiftToggle');
   if (shift) {
-    shift.textContent = isYesterdayShift ? `Yesterday (${fmtDate(getYesterdayStr())}) · Back to today` : 'Switch to yesterday';
+    shift.textContent = isYesterdayShift ? `Yesterday · Back to today` : 'Edit';
     shift.classList.toggle('active-shift', isYesterdayShift);
   }
 }
@@ -2215,8 +2209,13 @@ function importBackup(file) {
 }
 
 $('#sidebarExport').onclick = exportBackup;
-$('#sidebarImport').onclick = () => $('#sidebarImportFile').click();
-$('#sidebarImportFile').onchange = e => { importBackup(e.target.files[0]); e.target.value = ''; };
+const layoutEl = document.querySelector('.layout');
+$('#sidebarToggle').onclick = () => layoutEl.classList.toggle('sidebar-collapsed');
+$('#homeLogo').onclick = () => go('home');
+$('#homeLogo').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('home'); } };
+$('#showStreakToggle').onchange = e => { data.showStreak = e.target.checked; save(); };
+$('#showHeroGoalToggle').onchange = e => { data.showHeroGoal = e.target.checked; updateDateLabels(); save(); };
+$('#heroGoalName').onchange = e => { data.heroGoalName = e.target.value.trim(); updateDateLabels(); save(); };
 
 function init() {
   applyThemeSettings();
